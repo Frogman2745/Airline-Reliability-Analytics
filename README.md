@@ -1,5 +1,46 @@
 # Airline Reliability Analytics Pipeline
 
+[![CI](https://github.com/Frogman2745/Airline-Reliability-Analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/Frogman2745/Airline-Reliability-Analytics/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Problem.** Airline on-time rates are easy to misstate: averaging carrier-month percentages, or quietly counting cancelled flights as on time, gives a different answer than the flight records support. This project rebuilds carrier and route on-time rates from raw federal data and checks that every flight is accounted for.
+
+![Standalone dashboard](docs/dashboard.png)
+
+*The standalone dashboard (`Airline_Reliability_Dashboard.html`), also [published here](https://froghausstudios.com/downloads/airline-reliability-dashboard.html).*
+
+## What I built, and the key decisions
+
+- **Raw source, pinned.** January and February 2025 BTS marketing-carrier archives, each recorded with its SHA-256 (the archives themselves are too large to commit).
+- **Every flight accounted for.** For each carrier-month, flights = cancelled + diverted + measured arrivals + missing status, and measured arrivals = on time + late. The pipeline refuses to write a table that breaks either rule.
+- **Weighted, not averaged.** Dashboard and Power BI measures divide summed on-time arrivals by summed measured arrivals, so filtering never averages percentages.
+- **Descriptive only.** No causal claims about why a carrier is late.
+
+## Run it
+
+Python standard library only. From a fresh clone:
+
+```bash
+python load_sqlite.py
+```
+
+That loads the committed carrier-month table into SQLite with uniqueness and row-balance constraints and prints `20 carrier-month rows, 1,158,590 flights, 2 months`. Open `Airline_Reliability_Dashboard.html` in any browser for the interactive view, or `Airline_Reliability_2025.pbix` in Power BI Desktop (update its CSV source paths first).
+
+## How it's tested
+
+`python -m unittest discover -s tests -v` checks the committed tables against each other: row balance for every carrier-month, rate = on time / measured, the combined file equals the two monthly files, and the 17,291 route rows sum back to the carrier-month totals. CI runs it plus `load_sqlite.py` on every push and pull request.
+
+## Results and limitations
+
+- 1,158,590 flights across 10 marketing carriers, January–February 2025; 80.13% of measured completed arrivals were on time (dashboard headline; carrier detail in [RESULTS.md](RESULTS.md)).
+- Two months only, static extract, no scheduled refresh. PostgreSQL and dbt are planned, not built.
+- The on-time rate here is a project-specific definition and is not a reproduction of every published BTS metric.
+
+## What's next
+
+Load a full year into PostgreSQL with dbt tests, then add a repeatable refresh and document what still runs by hand.
+
+## Details
+
 **Status:** January–February 2025 source months ingested, reconciled, and loaded into a local SQLite database. A portable HTML dashboard and an editable Power BI report are published with the [portfolio case study](https://froghausstudios.com/work/airline-reliability-analytics). The analysis is a bounded, static extract; there is no scheduled refresh.
 
 ## Question
