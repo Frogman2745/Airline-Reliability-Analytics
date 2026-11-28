@@ -1,5 +1,7 @@
 # Airline Reliability Analytics Pipeline
 
+[![CI](https://github.com/Frogman2745/Airline-Reliability-Analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/Frogman2745/Airline-Reliability-Analytics/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Problem.** Airline on-time rates are easy to misstate: averaging carrier-month percentages, or quietly counting cancelled flights as on time, gives a different answer than the flight records support. This project rebuilds carrier and route on-time rates from raw federal data and checks that every flight is accounted for.
 
 ![Standalone dashboard](docs/dashboard.png)
